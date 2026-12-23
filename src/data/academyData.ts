@@ -45,12 +45,18 @@ export interface ContactInfo {
   location: string;
 }
 
+export interface TuitionPriceOption {
+  price: string;
+  unit: string;
+}
+
 export interface TuitionPlan {
   id: string;
   title: string;
   badge: string;
   price: string;
   unit: string;
+  additionalPrices?: TuitionPriceOption[];
   highlight: string;
   features: string[];
   featured?: boolean;
@@ -134,9 +140,14 @@ export const SITE_CONTENT_DATA: SiteContent = {
       badge: 'Tailored Individual Coaching',
       price: '$20',
       unit: 'USD per subject',
+      additionalPrices: [
+        { price: 'R200', unit: 'per hour' },
+        { price: 'USD 15', unit: 'per lesson' },
+      ],
       highlight: 'Minimum 2 lessons per week',
       features: [
         'USD $20 per subject',
+        'R200 per hour • USD 15 per lesson',
         'Minimum 2 lessons per week',
         'Personalized learning approach',
         "Lessons tailored to each student's learning style",
@@ -151,9 +162,11 @@ export const SITE_CONTENT_DATA: SiteContent = {
       badge: 'Most Popular • High Value',
       price: '$20',
       unit: 'USD per subject',
+      additionalPrices: [{ price: 'R1000', unit: 'per subject / month' }],
       highlight: '4–6 students per group',
       features: [
         'USD $20 per subject',
+        'R1000 per subject / month',
         '4–6 students per group',
         '3 lessons (3 hours) per week',
         'Collaborative learning environment',

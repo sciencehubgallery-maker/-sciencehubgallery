@@ -80,24 +80,56 @@ export const TuitionOptions: React.FC = () => {
 
                   {/* Price display */}
                   <div
-                    className={`mt-7 flex items-baseline gap-2 border-y py-5 ${
+                    className={`mt-7 border-y py-5 ${
                       isFeatured ? 'border-white/15' : 'border-slate-200'
                     }`}
                   >
-                    <span
-                      className={`font-display text-4xl font-bold sm:text-5xl ${
-                        isFeatured ? 'text-gold-400' : 'text-navy-900'
-                      }`}
-                    >
-                      {plan.price}
-                    </span>
-                    <span
-                      className={`text-sm font-medium ${
-                        isFeatured ? 'text-slate-300' : 'text-slate-600'
-                      }`}
-                    >
-                      {plan.unit}
-                    </span>
+                    <div className="flex items-baseline gap-2">
+                      <span
+                        className={`font-display text-4xl font-bold sm:text-5xl ${
+                          isFeatured ? 'text-gold-400' : 'text-navy-900'
+                        }`}
+                      >
+                        {plan.price}
+                      </span>
+                      <span
+                        className={`text-sm font-medium ${
+                          isFeatured ? 'text-slate-300' : 'text-slate-600'
+                        }`}
+                      >
+                        {plan.unit}
+                      </span>
+                    </div>
+
+                    {plan.additionalPrices && plan.additionalPrices.length > 0 && (
+                      <div className="mt-4 flex flex-wrap gap-2.5">
+                        {plan.additionalPrices.map((ap) => (
+                          <div
+                            key={`${plan.id}-${ap.price}-${ap.unit}`}
+                            className={`inline-flex items-baseline gap-1.5 rounded-xl border px-3.5 py-2 ${
+                              isFeatured
+                                ? 'border-cyan-400/30 bg-white/5 text-white'
+                                : 'border-slate-200 bg-white text-navy-900 shadow-xs'
+                            }`}
+                          >
+                            <span
+                              className={`font-display text-lg font-bold ${
+                                isFeatured ? 'text-cyan-300' : 'text-navy-900'
+                              }`}
+                            >
+                              {ap.price}
+                            </span>
+                            <span
+                              className={`text-xs font-medium uppercase tracking-wide ${
+                                isFeatured ? 'text-slate-300' : 'text-slate-600'
+                              }`}
+                            >
+                              {ap.unit}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Feature list */}
