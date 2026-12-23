@@ -8,13 +8,9 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
-import {
-  CONTACT_INFO,
-  GRADE_LEVEL_OPTIONS,
-  LESSON_TYPE_OPTIONS,
-  SUBJECT_SELECTION_OPTIONS,
-} from '../data/academyData';
+import { useAcademy } from '../context/AcademyContext';
 import { useInView } from '../hooks/useInView';
+import { saveEnquiryLocally } from '../data/academyData';
 import {
   buildEnquiryWhatsAppMessage,
   buildWhatsAppUrl,
@@ -43,9 +39,15 @@ export const ContactBooking: React.FC<ContactBookingProps> = ({
   preselectedLessonType,
   preselectedSubject,
 }) => {
+  const { content } = useAcademy();
+  const contactInfo = content?.contactInfo;
+  const gradeLevelOptions = content?.gradeLevelOptions ?? [];
+  const subjectSelectionOptions = content?.subjectSelectionOptions ?? [];
+  const lessonTypeOptions = content?.lessonTypeOptions ?? [];
   const { ref, isVisible } = useInView();
   const [formData, setFormData] = useState<EnquiryPayload>(INITIAL_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
   const [submittedData, setSubmittedData] = useState<EnquiryPayload | null>(null);
 
   useEffect(() => {
@@ -58,13 +60,13 @@ export const ContactBooking: React.FC<ContactBookingProps> = ({
   useEffect(() => {
     if (preselectedSubject) {
       const matched =
-        SUBJECT_SELECTION_OPTIONS.find((opt) =>
+        subjectSelectionOptions.find((opt) =>
           opt.toLowerCase().includes(preselectedSubject.toLowerCase())
         ) || preselectedSubject;
       setFormData((prev) => ({ ...prev, subject: matched }));
       setSubmittedData(null);
     }
-  }, [preselectedSubject]);
+  }, [preselectedSubject, subjectSelectionOptions]);
 
   const validate = (data: EnquiryPayload): FormErrors => {
     const nextErrors: FormErrors = {};
@@ -114,7 +116,19 @@ export const ContactBooking: React.FC<ContactBookingProps> = ({
       return;
     }
     setErrors({});
-    setSubmittedData({ ...formData });
+    setSubmitting(true);
+    const saved = saveEnquiryLocally(formData);
+    setSubmittedData({
+      studentName: saved.studentName,
+      parentName: saved.parentName,
+      email: saved.email,
+      phone: saved.phone,
+      gradeLevel: saved.gradeLevel,
+      subject: saved.subject,
+      lessonType: saved.lessonType,
+      message: saved.message,
+    });
+    setSubmitting(false);
   };
 
   const handleReset = () => {
@@ -157,77 +171,114 @@ export const ContactBooking: React.FC<ContactBookingProps> = ({
                 Get in Touch Today
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                Have questions about Cambridge exam codes, AS practical schedules, or
-                availability in Cape Town? Reach out via phone or WhatsApp.
+                Have questions about Cambridge exam codes, AS practical schedules, CAPS
+                lessons, or in-person sessions at 30 Bax Street, Ndabeni? Reach out via
+                phone, WhatsApp, or Facebook.
               </p>
 
-              <div className="mt-7 space-y-4">
-                <div className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-navy-950/60 p-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-400/15 text-gold-400">
-                    <UserCheck className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      {CONTACT_INFO.adminRole}
-                    </p>
-                    <p className="mt-0.5 font-display text-lg font-bold text-white">
-                      {CONTACT_INFO.adminName}
-                    </p>
-                  </div>
-                </div>
+              {contactInfo && (
+                <>
+                  <div className="mt-7 space-y-4">
+                    <div className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-navy-950/60 p-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-400/15 text-gold-400">
+                        <UserCheck className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                          {contactInfo.adminRole}
+                        </p>
+                        <p className="mt-0.5 font-display text-lg font-bold text-white">
+                          {contactInfo.adminName}
+                        </p>
+                      </div>
+                    </div>
 
-                <a
-                  href={`tel:${CONTACT_INFO.phoneTel}`}
-                  className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-navy-950/60 p-4 transition hover:border-cyan-400/50"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-300">
-                    <Phone className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      Call Directly (Click to Call)
-                    </p>
-                    <p className="mt-0.5 font-mono text-lg font-bold text-cyan-300">
-                      {CONTACT_INFO.phoneDisplay}
-                    </p>
-                  </div>
-                </a>
+                    <a
+                      href={`tel:${contactInfo.phoneTel}`}
+                      className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-navy-950/60 p-4 transition hover:border-cyan-400/50"
+                    >
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-300">
+                        <Phone className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                          Call Directly (Click to Call)
+                        </p>
+                        <p className="mt-0.5 font-mono text-lg font-bold text-cyan-300">
+                          {contactInfo.phoneDisplay}
+                        </p>
+                      </div>
+                    </a>
 
-                <div className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-navy-950/60 p-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold-300">
-                    <MapPin className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      Tuition Delivery
-                    </p>
-                    <p className="mt-0.5 text-sm font-medium text-slate-200">
-                      Online Worldwide &amp; In-Person in Cape Town (upon arrangement)
-                    </p>
-                  </div>
-                </div>
-              </div>
+                    <div className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-navy-950/60 p-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold-300">
+                        <MapPin className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                          Address &amp; Tuition Delivery
+                        </p>
+                        <p className="mt-0.5 text-sm font-medium text-slate-200">
+                          {contactInfo.address || contactInfo.location}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-400">
+                          In-person (upon arrangement) &amp; Online Worldwide
+                        </p>
+                      </div>
+                    </div>
 
-              <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                <a
-                  href={buildWhatsAppUrl(
-                    `Hello ${CONTACT_INFO.adminName}, I would like to enquire about Science Gallery Hub tutoring.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-cyan-500 px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-navy-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110"
-                >
-                  <WhatsAppIcon className="h-4 w-4" />
-                  <span>Chat on WhatsApp</span>
-                </a>
-                <a
-                  href={`tel:${CONTACT_INFO.phoneTel}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-gold-400/45 bg-gold-400/10 px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-gold-300 transition hover:bg-gold-400/20"
-                >
-                  <Phone className="h-4 w-4" />
-                  <span>Call {CONTACT_INFO.phoneDisplay}</span>
-                </a>
-              </div>
+                    {contactInfo.facebookUrl && (
+                      <a
+                        href={contactInfo.facebookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-navy-950/60 p-4 transition hover:border-[#1877F2]/60"
+                      >
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1877F2]/20 text-[#60a5fa]">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            aria-hidden="true"
+                            className="h-5 w-5"
+                          >
+                            <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                            Facebook
+                          </p>
+                          <p className="mt-0.5 text-sm font-semibold text-white">
+                            {contactInfo.facebookName || 'Science Gallery Hub'}
+                          </p>
+                        </div>
+                      </a>
+                    )}
+                  </div>
+
+                  <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                    <a
+                      href={buildWhatsAppUrl(
+                        contactInfo.whatsappNumber,
+                        `Hello ${contactInfo.adminName}, I would like to enquire about Science Gallery Hub tutoring.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-cyan-500 px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-navy-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110"
+                    >
+                      <WhatsAppIcon className="h-4 w-4" />
+                      <span>Chat on WhatsApp</span>
+                    </a>
+                    <a
+                      href={`tel:${contactInfo.phoneTel}`}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-gold-400/45 bg-gold-400/10 px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-gold-300 transition hover:bg-gold-400/20"
+                    >
+                      <Phone className="h-4 w-4" />
+                      <span>Call {contactInfo.phoneDisplay}</span>
+                    </a>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -252,9 +303,11 @@ export const ContactBooking: React.FC<ContactBookingProps> = ({
                           {submittedData.studentName}
                         </span>{' '}
                         ({submittedData.gradeLevel} • {submittedData.subject}) has been
-                        recorded. {CONTACT_INFO.adminName} will contact you shortly via{' '}
-                        <span className="font-semibold">{submittedData.phone}</span> or{' '}
-                        <span className="font-semibold">{submittedData.email}</span>.
+                        saved in your browser. Click{' '}
+                        <span className="font-semibold">Fast-Track via WhatsApp Now</span>{' '}
+                        below to send it directly to{' '}
+                        {contactInfo?.adminName || 'our team'}, or call{' '}
+                        <span className="font-semibold">{contactInfo?.phoneDisplay}</span>.
                       </p>
                     </div>
                   </div>
@@ -281,7 +334,10 @@ export const ContactBooking: React.FC<ContactBookingProps> = ({
 
                   <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                     <a
-                      href={buildWhatsAppUrl(buildEnquiryWhatsAppMessage(submittedData))}
+                      href={buildWhatsAppUrl(
+                        contactInfo?.whatsappNumber,
+                        buildEnquiryWhatsAppMessage(submittedData)
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-cyan-400 px-5 py-3.5 text-sm font-bold text-navy-950 shadow-md transition hover:brightness-110"
@@ -455,7 +511,7 @@ export const ContactBooking: React.FC<ContactBookingProps> = ({
                         }`}
                       >
                         <option value="">Select Grade / Level</option>
-                        {GRADE_LEVEL_OPTIONS.map((opt) => (
+                        {gradeLevelOptions.map((opt) => (
                           <option key={opt} value={opt}>
                             {opt}
                           </option>
@@ -488,7 +544,7 @@ export const ContactBooking: React.FC<ContactBookingProps> = ({
                         }`}
                       >
                         <option value="">Select Subject</option>
-                        {SUBJECT_SELECTION_OPTIONS.map((opt) => (
+                        {subjectSelectionOptions.map((opt) => (
                           <option key={opt} value={opt}>
                             {opt}
                           </option>
@@ -521,7 +577,7 @@ export const ContactBooking: React.FC<ContactBookingProps> = ({
                         }`}
                       >
                         <option value="">Select Lesson Format</option>
-                        {LESSON_TYPE_OPTIONS.map((opt) => (
+                        {lessonTypeOptions.map((opt) => (
                           <option key={opt} value={opt}>
                             {opt}
                           </option>
@@ -556,10 +612,11 @@ export const ContactBooking: React.FC<ContactBookingProps> = ({
 
                   <button
                     type="submit"
-                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-6 py-4 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-navy-900/15 transition hover:bg-cyan-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 cursor-pointer"
+                    disabled={submitting}
+                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-6 py-4 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-navy-900/15 transition hover:bg-cyan-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
                   >
                     <Send className="h-4 w-4" />
-                    <span>Submit Student Enquiry</span>
+                    <span>{submitting ? 'Submitting...' : 'Submit Student Enquiry'}</span>
                   </button>
                 </form>
               )}

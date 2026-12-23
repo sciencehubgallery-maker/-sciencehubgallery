@@ -7,14 +7,14 @@ const STEPS = [
     number: 1,
     title: 'Choose a Subject',
     description:
-      'Tell us where you need support — from Grades 8–12 to Cambridge IGCSE, O, AS & A Level Science and Maths.',
+      'Tell us where you need support — Physics, Chemistry, or Mathematics for Cambridge IGCSE, AS & A Levels, and CAPS.',
     to: '/subjects',
   },
   {
     number: 2,
     title: 'Book a Session',
     description:
-      'Select 1-on-1 or small group lessons and arrange an interactive online or Cape Town in-person session.',
+      'Select 1-on-1 or small group lessons and arrange an interactive online or in-person session at 30 Bax Street, Ndabeni.',
     to: '/contact',
   },
   {

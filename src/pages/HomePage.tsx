@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import heroLabImg from '../assets/hero-lab.jpg';
@@ -7,46 +7,75 @@ import studentsLabImg from '../images/students-exploring-science-stockcake.jpg';
 import { Hero } from '../components/Hero';
 import { HowItWorks } from '../components/HowItWorks';
 import { Testimonials } from '../components/Testimonials';
+import { useAcademy } from '../context/AcademyContext';
 
-const EXPLORE_CARDS = [
-  {
-    title: 'Mathematics',
-    subtitle: '0580 • Grades 8–12 & CAPS',
-    to: '/subjects/mathematics',
+const SUBJECT_CARD_IMAGES: Record<string, { image: string; alt: string }> = {
+  mathematics: {
     image: studentsLabImg,
     alt: 'Students mastering mathematics problems together',
   },
-  {
-    title: 'Science',
-    subtitle: '0653 • 0625 • 0620 • 9702 • 9701',
-    to: '/subjects/science',
+  physics: {
     image: heroLabImg,
-    alt: 'Modern science laboratory apparatus',
+    alt: 'Physics laboratory equipment and experiments',
   },
-  {
-    title: 'AS Level Practicals',
-    subtitle: 'On-Site & HD Remote Cameras',
-    to: '/practicals',
+  chemistry: {
     image: practicalsLabImg,
-    alt: 'AS Level practical demonstration camera setup',
+    alt: 'Chemistry laboratory glassware and titration setup',
   },
-  {
-    title: 'Why Choose Us',
-    subtitle: '8+ Years • B.Eng & PGCE • Cape Town',
-    to: '/why-us',
-    image: practicalsLabImg,
-    alt: 'Science Gallery Hub laboratory coaching',
-  },
-  {
-    title: 'Book & Contact Desk',
-    subtitle: 'Mufaro Christabel • 069 219 4843',
-    to: '/contact',
+  'combined-science': {
     image: heroLabImg,
-    alt: 'Book consultation at Science Gallery Hub',
+    alt: 'Combined science laboratory apparatus',
   },
-];
+};
 
 export const HomePage: React.FC = () => {
+  const { subjects, content } = useAcademy();
+  const contactInfo = content?.contactInfo;
+
+  const exploreCards = useMemo(() => {
+    const subjectCards = subjects.map((subject) => {
+      const media = SUBJECT_CARD_IMAGES[subject.slug] || {
+        image: heroLabImg,
+        alt: `${subject.name} tutoring`,
+      };
+      return {
+        title: subject.name,
+        subtitle: `${subject.price} • ${subject.examCodes.map((e) => e.code).join(' • ') || subject.tagline}`,
+        to: `/subjects/${subject.slug}`,
+        image: subject.imageUrl || media.image,
+        alt: media.alt,
+      };
+    });
+
+    const academyCards = [
+      {
+        title: 'AS Level Practicals',
+        subtitle: 'On-Site & HD Remote Cameras',
+        to: '/practicals',
+        image: practicalsLabImg,
+        alt: 'AS Level practical demonstration camera setup',
+      },
+      {
+        title: 'Why Choose Us',
+        subtitle: content?.tutorCredentials.slice(0, 2).join(' • ') || 'Experienced Tutors',
+        to: '/why-us',
+        image: practicalsLabImg,
+        alt: 'Science Gallery Hub laboratory coaching',
+      },
+      {
+        title: 'Book & Contact Desk',
+        subtitle: contactInfo
+          ? `${contactInfo.adminName} • ${contactInfo.phoneDisplay}`
+          : 'Contact Us',
+        to: '/contact',
+        image: heroLabImg,
+        alt: 'Book consultation at Science Gallery Hub',
+      },
+    ];
+
+    return [...subjectCards, ...academyCards];
+  }, [subjects, content, contactInfo]);
+
   return (
     <>
       <Hero />
@@ -65,9 +94,9 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="mt-6 flex flex-wrap justify-center gap-5">
-            {EXPLORE_CARDS.map((card) => (
+            {exploreCards.map((card) => (
               <Link
-                key={card.title}
+                key={card.to}
                 to={card.to}
                 className="group w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-cyan-400/60 hover:shadow-lg sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)]"
               >

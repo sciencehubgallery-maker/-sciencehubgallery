@@ -1,21 +1,18 @@
-import { CONTACT_INFO } from '../data/academyData';
+import type { EnquiryPayload } from '../data/academyData';
 
-export function buildWhatsAppUrl(customMessage?: string): string {
+export type { EnquiryPayload };
+
+export function buildWhatsAppUrl(
+  whatsappNumber?: string,
+  customMessage?: string
+): string {
+  if (!whatsappNumber) {
+    return '#';
+  }
   const defaultMessage =
-    "Hello Science Gallery Hub, I would like to enquire about Science & Maths tutoring.";
+    'Hello Science Gallery Hub, I would like to enquire about Science & Maths tutoring.';
   const text = encodeURIComponent(customMessage || defaultMessage);
-  return `https://wa.me/${CONTACT_INFO.whatsappNumber}?text=${text}`;
-}
-
-export interface EnquiryPayload {
-  studentName: string;
-  parentName: string;
-  email: string;
-  phone: string;
-  gradeLevel: string;
-  subject: string;
-  lessonType: string;
-  message: string;
+  return `https://wa.me/${whatsappNumber}?text=${text}`;
 }
 
 export function buildEnquiryWhatsAppMessage(data: EnquiryPayload): string {

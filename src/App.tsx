@@ -15,6 +15,7 @@ import { Subjects } from './components/Subjects';
 import { TuitionOptions } from './components/TuitionOptions';
 import { WhatsAppFloat } from './components/WhatsAppFloat';
 import { WhyChooseUs } from './components/WhyChooseUs';
+import { AcademyProvider } from './context/AcademyContext';
 import { HomePage } from './pages/HomePage';
 import { SubjectDetailPage } from './pages/SubjectDetailPage';
 
@@ -75,9 +76,11 @@ const AppShell: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <BrowserRouter>
-      <AppShell />
-    </BrowserRouter>
+    <AcademyProvider>
+      <BrowserRouter>
+        <AppShell />
+      </BrowserRouter>
+    </AcademyProvider>
   );
 };
 

@@ -1,9 +1,11 @@
 import React from 'react';
 import { CheckCircle2, Sparkles, User, Users } from 'lucide-react';
-import { TUITION_PLANS } from '../data/academyData';
+import { useAcademy } from '../context/AcademyContext';
 import { useInView } from '../hooks/useInView';
 
 export const TuitionOptions: React.FC = () => {
+  const { content } = useAcademy();
+  const tuitionPlans = content?.tuitionPlans ?? [];
   const { ref, isVisible } = useInView();
 
   return (
@@ -25,7 +27,7 @@ export const TuitionOptions: React.FC = () => {
         </div>
 
         <div className="mt-12 grid gap-8 lg:grid-cols-2">
-          {TUITION_PLANS.map((plan) => {
+          {tuitionPlans.map((plan) => {
             const isFeatured = Boolean(plan.featured);
             return (
               <div

@@ -10,7 +10,7 @@ import { HeroFormulaBackdrop } from './ScienceDecorations';
 import heroLabImg from '../assets/hero-lab.jpg';
 import practicalsLabImg from '../assets/practicals-lab.jpg';
 import studentsLabImg from '../images/students-exploring-science-stockcake.jpg';
-import { HERO_PROGRAMS } from '../data/academyData';
+import { useAcademy } from '../context/AcademyContext';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 const HERO_SLIDES = [
@@ -35,6 +35,9 @@ const HERO_SLIDES = [
 ];
 
 export const Hero: React.FC = () => {
+  const { content } = useAcademy();
+  const heroPrograms = content?.heroPrograms ?? [];
+  const whatsappNumber = content?.contactInfo.whatsappNumber;
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -83,7 +86,7 @@ export const Hero: React.FC = () => {
               className="mt-4 flex flex-wrap gap-2"
               aria-label="Highlighted academic programs"
             >
-              {HERO_PROGRAMS.map((program) => (
+              {heroPrograms.map((program) => (
                 <span
                   key={program}
                   className="inline-flex items-center gap-1.5 rounded-full border border-navy-950/10 bg-white px-3 py-1 font-mono text-[11px] font-semibold tracking-wider text-navy-950 shadow-2xs"
@@ -95,17 +98,29 @@ export const Hero: React.FC = () => {
             </div>
 
             {/* Primary CTA */}
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href={buildWhatsAppUrl(
+                  whatsappNumber,
                   'Hello Science Gallery Hub! I would like to book a free consultation for Science & Maths tutoring.'
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-3 rounded-2xl border-2 border-cyan-500/45 bg-white px-9 py-4 text-base font-bold text-navy-950 shadow-md transition hover:border-cyan-500 hover:bg-cyan-50 sm:min-w-[260px]"
+                className="inline-flex items-center justify-center gap-3 rounded-2xl border-2 border-cyan-500/45 bg-white px-7 py-4 text-base font-bold text-navy-950 shadow-md transition hover:border-cyan-500 hover:bg-cyan-50 sm:min-w-[210px]"
               >
                 <WhatsAppIcon className="h-6 w-6 text-[#25D366]" />
                 <span>WhatsApp Us</span>
+              </a>
+              <a
+                href={buildWhatsAppUrl(
+                  whatsappNumber,
+                  'Book a free trial (1 hour).'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-7 py-4 text-base font-bold text-white shadow-md shadow-blue-600/20 transition hover:brightness-110"
+              >
+                <span>Book a free trial (1 hour).</span>
               </a>
             </div>
           </div>

@@ -7,7 +7,7 @@ import {
   MonitorPlay,
 } from 'lucide-react';
 import practicalsLabImg from '../assets/practicals-lab.jpg';
-import { PRACTICAL_FEATURES } from '../data/academyData';
+import { useAcademy } from '../context/AcademyContext';
 import { useInView } from '../hooks/useInView';
 
 interface PracticalsSectionProps {
@@ -17,6 +17,8 @@ interface PracticalsSectionProps {
 export const PracticalsSection: React.FC<PracticalsSectionProps> = ({
   onBookPracticals,
 }) => {
+  const { content } = useAcademy();
+  const practicalFeatures = content?.practicalFeatures ?? [];
   const { ref, isVisible } = useInView();
 
   return (
@@ -94,7 +96,7 @@ export const PracticalsSection: React.FC<PracticalsSectionProps> = ({
             </p>
 
             <div className="mt-7 grid gap-4 sm:grid-cols-2">
-              {PRACTICAL_FEATURES.map((item) => (
+              {practicalFeatures.map((item) => (
                 <div
                   key={item.title}
                   className="rounded-2xl border border-white/10 bg-navy-900/80 p-4 transition hover:border-cyan-400/35"

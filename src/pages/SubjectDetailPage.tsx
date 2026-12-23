@@ -2,23 +2,29 @@ import React from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Atom,
+  BookOpen,
   Calculator,
   CheckCircle2,
   FileText,
   FlaskConical,
+  Microscope,
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
-import { SUBJECTS, type SubjectInfo } from '../data/academyData';
+import { useAcademy } from '../context/AcademyContext';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
-const SUBJECT_ICON_MAP: Record<SubjectInfo['id'], React.ReactNode> = {
+const SUBJECT_ICON_MAP: Record<string, React.ReactNode> = {
   mathematics: <Calculator className="h-7 w-7" />,
-  science: <FlaskConical className="h-7 w-7" />,
+  physics: <Atom className="h-7 w-7" />,
+  chemistry: <FlaskConical className="h-7 w-7" />,
+  'combined-science': <Microscope className="h-7 w-7" />,
 };
 
 export const SubjectDetailPage: React.FC = () => {
   const { subjectId } = useParams<{ subjectId: string }>();
-  const subject = SUBJECTS.find((s) => s.id === subjectId);
+  const { subjects, content } = useAcademy();
+  const subject = subjects.find((s) => s.slug === subjectId);
 
   if (!subject) {
     return <Navigate to="/subjects" replace />;
@@ -41,7 +47,7 @@ export const SubjectDetailPage: React.FC = () => {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/30">
-                  {SUBJECT_ICON_MAP[subject.id]}
+                  {SUBJECT_ICON_MAP[subject.slug] || <BookOpen className="h-7 w-7" />}
                 </div>
                 <div>
                   <p className="font-mono text-xs font-semibold uppercase tracking-widest text-cyan-300">
@@ -56,9 +62,14 @@ export const SubjectDetailPage: React.FC = () => {
                 </div>
               </div>
 
-              <span className="rounded-lg border border-white/15 bg-navy-900 px-3 py-1.5 font-mono text-xs font-semibold text-gold-300">
-                {subject.formulaLabel}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-bold text-cyan-200">
+                  {subject.price}
+                </span>
+                <span className="rounded-lg border border-white/15 bg-navy-900 px-3 py-1.5 font-mono text-xs font-semibold text-gold-300">
+                  {subject.formulaLabel}
+                </span>
+              </div>
             </div>
 
             <p className="mt-5 max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-base">
@@ -138,9 +149,16 @@ export const SubjectDetailPage: React.FC = () => {
           </div>
 
           {/* Action Footer */}
-          <div className="flex justify-end border-t border-slate-200 bg-slate-50/60 px-6 py-6 sm:px-10">
+          <div className="flex flex-col items-start justify-between gap-4 border-t border-slate-200 bg-slate-50/60 px-6 py-6 sm:flex-row sm:items-center sm:px-10">
+            <p className="text-sm font-semibold text-slate-700">
+              Fee:{' '}
+              <span className="font-mono font-bold text-navy-950">
+                {subject.price}
+              </span>
+            </p>
             <a
               href={buildWhatsAppUrl(
+                content?.contactInfo.whatsappNumber,
                 `Hello Science Gallery Hub! I would like to enquire about ${subject.name} tutoring.`
               )}
               target="_blank"

@@ -1,89 +1,25 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Star } from 'lucide-react';
+import { useAcademy } from '../context/AcademyContext';
 import { useInView } from '../hooks/useInView';
 
-interface TestimonialItem {
-  id: string;
-  quote: string;
-  name: string;
-  initials: string;
-  role: string;
-  highlight: string;
-}
-
-const TESTIMONIALS: TestimonialItem[] = [
-  {
-    id: 't1',
-    quote:
-      'Science Gallery Hub transformed my son’s confidence in Cambridge AS Level Physics and Chemistry. The HD live practical demonstrations made Paper 3 effortless even from home, and his term marks jumped from 58% to 84%.',
-    name: 'Thandiwe Moyo',
-    initials: 'TM',
-    role: 'Parent • Cambridge AS Level',
-    highlight: '58% → 84% in AS Level',
-  },
-  {
-    id: 't2',
-    quote:
-      'Having an engineer explain complex mechanics, stoichiometry, and calculus step by step on the digital whiteboard changed everything for me. Past paper walkthroughs gave me the exact exam technique I needed for IGCSE.',
-    name: 'Kieran Naidoo',
-    initials: 'KN',
-    role: 'IGCSE Student • Mathematics (0580) & Science',
-    highlight: 'A* in IGCSE Maths & Science',
-  },
-  {
-    id: 't3',
-    quote:
-      'Our daughter joined the small group classes for Grade 11 and Matric CAPS Mathematics & Physical Science. With only 5 learners in the group, she asked questions freely and stayed motivated every week.',
-    name: 'Nomsa Dlamini',
-    initials: 'ND',
-    role: 'Parent • Grade 12 CAPS',
-    highlight: 'Small Group Success',
-  },
-  {
-    id: 't4',
-    quote:
-      'I struggled with organic chemistry mechanisms and electricity circuits before joining Science Gallery Hub. We solved full past papers across all variants until every question felt familiar on exam day.',
-    name: 'Zainab Patel',
-    initials: 'ZP',
-    role: 'A Level Candidate • Science (9701 / 9702)',
-    highlight: 'University Engineering Offer',
-  },
-  {
-    id: 't5',
-    quote:
-      'Booking in-person revision sessions in Cape Town ahead of finals alongside weekly online lessons gave my twins structured accountability. Mufaro made scheduling and communication effortless from day one.',
-    name: 'Graham Hendricks',
-    initials: 'GH',
-    role: 'Parent • Grade 10 & O Level',
-    highlight: 'Cape Town & Online Hybrid',
-  },
-  {
-    id: 't6',
-    quote:
-      'Combined Science (0653) used to overwhelm me because there were three disciplines to juggle. The visual summaries and formula drills helped me raise my mock grade by two full symbols in one term.',
-    name: 'Amahle Khumalo',
-    initials: 'AK',
-    role: 'IGCSE Student • Combined Science (0653)',
-    highlight: '+2 Grade Jump in One Term',
-  },
-];
-
 export const Testimonials: React.FC = () => {
+  const { testimonials } = useAcademy();
   const { ref, isVisible } = useInView();
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [isPausedByHover, setIsPausedByHover] = useState(false);
+  const [isPausedByTouch, setIsPausedByTouch] = useState(false);
 
   // Duplicate items so the single-line horizontal track loops seamlessly
   const marqueeItems = useMemo(
     () => [
-      ...TESTIMONIALS.map((item) => ({ ...item, loopKey: `a-${item.id}` })),
-      ...TESTIMONIALS.map((item) => ({ ...item, loopKey: `b-${item.id}` })),
+      ...testimonials.map((item) => ({ ...item, loopKey: `a-${item._id}` })),
+      ...testimonials.map((item) => ({ ...item, loopKey: `b-${item._id}` })),
     ],
-    []
+    [testimonials]
   );
 
   useEffect(() => {
-    if (isPausedByHover) return;
+    if (isPausedByTouch || testimonials.length === 0) return;
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -119,7 +55,11 @@ export const Testimonials: React.FC = () => {
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isPausedByHover]);
+  }, [isPausedByTouch, testimonials.length]);
+
+  if (testimonials.length === 0) {
+    return null;
+  }
 
   return (
     <section
@@ -145,10 +85,8 @@ export const Testimonials: React.FC = () => {
         {/* Single-Line Auto-Scrolling Horizontal Track */}
         <div
           className="relative mt-10"
-          onMouseEnter={() => setIsPausedByHover(true)}
-          onMouseLeave={() => setIsPausedByHover(false)}
-          onTouchStart={() => setIsPausedByHover(true)}
-          onTouchEnd={() => setIsPausedByHover(false)}
+          onTouchStart={() => setIsPausedByTouch(true)}
+          onTouchEnd={() => setIsPausedByTouch(false)}
         >
           {/* Soft edge fade masks */}
           <div

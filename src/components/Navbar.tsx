@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, Phone, X } from 'lucide-react';
-import { CONTACT_INFO } from '../data/academyData';
+import { useAcademy } from '../context/AcademyContext';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { BrandLogo } from './BrandLogo';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -10,6 +10,8 @@ import NavigationMenuWithActiveItem, {
 } from '@/components/ui/navigation-menu-05';
 
 export const Navbar: React.FC = () => {
+  const { content } = useAcademy();
+  const contactInfo = content?.contactInfo;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -37,23 +39,27 @@ export const Navbar: React.FC = () => {
         </div>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <a
-            href={`tel:${CONTACT_INFO.phoneTel}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:border-blue-500 hover:text-blue-600"
-            aria-label={`Call ${CONTACT_INFO.phoneDisplay}`}
-          >
-            <Phone className="h-3.5 w-3.5 text-gold-500" />
-            <span>{CONTACT_INFO.phoneDisplay}</span>
-          </a>
-          <a
-            href={buildWhatsAppUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg bg-navy-950 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-navy-800"
-          >
-            <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
-            <span>WhatsApp Us</span>
-          </a>
+          {contactInfo && (
+            <>
+              <a
+                href={`tel:${contactInfo.phoneTel}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:border-blue-500 hover:text-blue-600"
+                aria-label={`Call ${contactInfo.phoneDisplay}`}
+              >
+                <Phone className="h-3.5 w-3.5 text-gold-500" />
+                <span>{contactInfo.phoneDisplay}</span>
+              </a>
+              <a
+                href={buildWhatsAppUrl(contactInfo.whatsappNumber)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg bg-navy-950 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-navy-800"
+              >
+                <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+                <span>WhatsApp Us</span>
+              </a>
+            </>
+          )}
         </div>
 
         <button
@@ -90,24 +96,26 @@ export const Navbar: React.FC = () => {
               </NavLink>
             ))}
           </nav>
-          <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-slate-200 pt-4">
-            <a
-              href={`tel:${CONTACT_INFO.phoneTel}`}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-xs font-semibold text-blue-700"
-            >
-              <Phone className="h-3.5 w-3.5 text-gold-500" />
-              <span>{CONTACT_INFO.phoneDisplay}</span>
-            </a>
-            <a
-              href={buildWhatsAppUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-navy-950 px-3 py-2.5 text-xs font-bold text-white"
-            >
-              <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
-              <span>WhatsApp</span>
-            </a>
-          </div>
+          {contactInfo && (
+            <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-slate-200 pt-4">
+              <a
+                href={`tel:${contactInfo.phoneTel}`}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-xs font-semibold text-blue-700"
+              >
+                <Phone className="h-3.5 w-3.5 text-gold-500" />
+                <span>{contactInfo.phoneDisplay}</span>
+              </a>
+              <a
+                href={buildWhatsAppUrl(contactInfo.whatsappNumber)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-navy-950 px-3 py-2.5 text-xs font-bold text-white"
+              >
+                <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          )}
         </div>
       )}
     </header>

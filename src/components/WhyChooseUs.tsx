@@ -8,8 +8,9 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
-import { WHY_CHOOSE_ITEMS, type WhyChooseItem } from '../data/academyData';
+import { useAcademy } from '../context/AcademyContext';
 import { useInView } from '../hooks/useInView';
+import type { WhyChooseItem } from '../data/academyData';
 
 const ICON_MAP: Record<WhyChooseItem['iconName'], React.ReactNode> = {
   award: <Award className="h-5 w-5" />,
@@ -22,6 +23,8 @@ const ICON_MAP: Record<WhyChooseItem['iconName'], React.ReactNode> = {
 };
 
 export const WhyChooseUs: React.FC = () => {
+  const { content } = useAcademy();
+  const whyChooseItems = content?.whyChooseItems ?? [];
   const { ref, isVisible } = useInView();
 
   return (
@@ -46,11 +49,11 @@ export const WhyChooseUs: React.FC = () => {
         </div>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {WHY_CHOOSE_ITEMS.map((item, idx) => (
+          {whyChooseItems.map((item, idx) => (
             <div
               key={item.title}
               className={`group rounded-2xl border border-white/10 bg-navy-950/70 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 ${
-                idx === WHY_CHOOSE_ITEMS.length - 1
+                idx === whyChooseItems.length - 1
                   ? 'sm:col-span-2 lg:col-span-3 lg:mx-auto lg:max-w-lg'
                   : ''
               }`}
