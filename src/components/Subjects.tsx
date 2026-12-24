@@ -9,6 +9,7 @@ const SUBJECT_ICON_MAP: Record<string, React.ReactNode> = {
   physics: <Atom className="h-6 w-6" />,
   chemistry: <FlaskConical className="h-6 w-6" />,
   'combined-science': <Microscope className="h-6 w-6" />,
+  'general-science': <Microscope className="h-6 w-6" />,
 };
 
 export const Subjects: React.FC = () => {
@@ -84,10 +85,16 @@ export const Subjects: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                <span className="inline-flex items-center rounded-lg bg-cyan-50 px-3 py-1 font-mono text-xs font-bold text-cyan-700">
-                  {subject.price}
-                </span>
+              <div
+                className={`mt-6 flex items-center gap-3 border-t border-slate-100 pt-4 ${
+                  subject.price ? 'justify-between' : 'justify-end'
+                }`}
+              >
+                {subject.price && (
+                  <span className="inline-flex items-center rounded-lg bg-cyan-50 px-3 py-1 font-mono text-xs font-bold text-cyan-700">
+                    {subject.price}
+                  </span>
+                )}
                 <Link
                   to={`/subjects/${subject.slug}`}
                   className="inline-flex items-center gap-2 text-sm font-bold text-cyan-600 transition hover:text-blue-700 focus:outline-none focus-visible:underline"

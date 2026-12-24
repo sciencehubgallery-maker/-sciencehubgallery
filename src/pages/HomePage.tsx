@@ -26,6 +26,10 @@ const SUBJECT_CARD_IMAGES: Record<string, { image: string; alt: string }> = {
     image: heroLabImg,
     alt: 'Combined science laboratory apparatus',
   },
+  'general-science': {
+    image: heroLabImg,
+    alt: 'General science laboratory apparatus',
+  },
 };
 
 export const HomePage: React.FC = () => {
@@ -38,9 +42,10 @@ export const HomePage: React.FC = () => {
         image: heroLabImg,
         alt: `${subject.name} tutoring`,
       };
+      const codesText = subject.examCodes.map((e) => e.code).join(' • ') || subject.tagline;
       return {
         title: subject.name,
-        subtitle: `${subject.price} • ${subject.examCodes.map((e) => e.code).join(' • ') || subject.tagline}`,
+        subtitle: subject.price ? `${subject.price} • ${codesText}` : codesText,
         to: `/subjects/${subject.slug}`,
         image: subject.imageUrl || media.image,
         alt: media.alt,

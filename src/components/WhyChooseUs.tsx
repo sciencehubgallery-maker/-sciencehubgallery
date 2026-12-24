@@ -43,7 +43,7 @@ export const WhyChooseUs: React.FC = () => {
             Why Choose Science Gallery Hub?
           </h2>
           <p className="mt-3 text-base text-slate-300">
-            Seven pillars that set our Science &amp; Mathematics tutoring apart for students
+            Seven pillars that set our Physics, Chemistry &amp; Mathematics tutoring apart for students
             and parents seeking real exam confidence.
           </p>
         </div>

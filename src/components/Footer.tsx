@@ -89,13 +89,18 @@ export const Footer: React.FC = () => {
               {tuitionPlans.map((p) => (
                 <div key={p.id}>
                   <Link to="/tuition" className="block transition hover:text-cyan-300">
-                    <span className="font-semibold text-white">{p.title}:</span>{' '}
-                    {p.price} {p.unit}
+                    <span className="font-semibold text-white">{p.title}:</span>
+                    {p.price && (
+                      <>
+                        {' '}
+                        {p.price} {p.unit}
+                      </>
+                    )}
                     {p.additionalPrices && p.additionalPrices.length > 0 && (
                       <span className="mt-0.5 block pl-2 text-slate-400">
                         {p.additionalPrices
                           .map((ap) => `${ap.price} ${ap.unit}`)
-                          .join(' | ')}
+                          .join(' or ')}
                       </span>
                     )}
                   </Link>

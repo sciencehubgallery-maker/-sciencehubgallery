@@ -19,6 +19,7 @@ const SUBJECT_ICON_MAP: Record<string, React.ReactNode> = {
   physics: <Atom className="h-7 w-7" />,
   chemistry: <FlaskConical className="h-7 w-7" />,
   'combined-science': <Microscope className="h-7 w-7" />,
+  'general-science': <Microscope className="h-7 w-7" />,
 };
 
 export const SubjectDetailPage: React.FC = () => {
@@ -63,9 +64,11 @@ export const SubjectDetailPage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-bold text-cyan-200">
-                  {subject.price}
-                </span>
+                {subject.price && (
+                  <span className="rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-bold text-cyan-200">
+                    {subject.price}
+                  </span>
+                )}
                 <span className="rounded-lg border border-white/15 bg-navy-900 px-3 py-1.5 font-mono text-xs font-semibold text-gold-300">
                   {subject.formulaLabel}
                 </span>
@@ -149,13 +152,19 @@ export const SubjectDetailPage: React.FC = () => {
           </div>
 
           {/* Action Footer */}
-          <div className="flex flex-col items-start justify-between gap-4 border-t border-slate-200 bg-slate-50/60 px-6 py-6 sm:flex-row sm:items-center sm:px-10">
-            <p className="text-sm font-semibold text-slate-700">
-              Fee:{' '}
-              <span className="font-mono font-bold text-navy-950">
-                {subject.price}
-              </span>
-            </p>
+          <div
+            className={`flex flex-col items-start gap-4 border-t border-slate-200 bg-slate-50/60 px-6 py-6 sm:flex-row sm:items-center sm:px-10 ${
+              subject.price ? 'justify-between' : 'justify-end'
+            }`}
+          >
+            {subject.price && (
+              <p className="text-sm font-semibold text-slate-700">
+                Fee:{' '}
+                <span className="font-mono font-bold text-navy-950">
+                  {subject.price}
+                </span>
+              </p>
+            )}
             <a
               href={buildWhatsAppUrl(
                 content?.contactInfo.whatsappNumber,

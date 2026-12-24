@@ -71,9 +71,9 @@ export const Hero: React.FC = () => {
           {/* Left Column: Headline, Programs & WhatsApp CTA */}
           <div className="md:col-span-6 lg:col-span-6">
             <h1 className="font-display text-4xl font-bold tracking-tight text-blue-700 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
-              SCIENCE &amp; MATHS
+              PHYSICS, CHEMISTRY
               <span className="mt-1 block text-blue-500">
-                TUTORING.
+                &amp; MATHS TUTORING.
               </span>
             </h1>
 
@@ -102,7 +102,7 @@ export const Hero: React.FC = () => {
               <a
                 href={buildWhatsAppUrl(
                   whatsappNumber,
-                  'Hello Science Gallery Hub! I would like to book a free consultation for Science & Maths tutoring.'
+                  'Hello Science Gallery Hub! I would like to book a free consultation for Physics, Chemistry & Maths tutoring.'
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

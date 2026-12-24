@@ -10,7 +10,7 @@ export function buildWhatsAppUrl(
     return '#';
   }
   const defaultMessage =
-    'Hello Science Gallery Hub, I would like to enquire about Science & Maths tutoring.';
+    'Hello Science Gallery Hub, I would like to enquire about Physics, Chemistry & Maths tutoring.';
   const text = encodeURIComponent(customMessage || defaultMessage);
   return `https://wa.me/${whatsappNumber}?text=${text}`;
 }
